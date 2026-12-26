@@ -10,17 +10,22 @@
 </head>
 <body class="bg-slate-100 font-sans min-h-screen text-slate-800 flex flex-col m-0 p-0">
 
-  <!-- ==================== MAIN HEADER ==================== -->
+  <<!-- ==================== MAIN HEADER ==================== -->
   <header class="bg-emerald-700 text-white shadow-md px-6 py-4 flex justify-between items-center w-full shrink-0">
     <div class="flex items-center space-x-3">
       <i class="fa-solid fa-school-flag text-2xl text-emerald-200 px-1"></i>
       <h1 class="text-xl font-bold tracking-wide">TNSED Data Verification Dashboard</h1>
     </div>
-    <div id="logoutSection" class="hidden flex items-center">
-      <span id="displayUdise" class="bg-emerald-800 text-emerald-100 font-mono px-3 py-1 rounded text-sm mr-4"></span>
-      <button id="logoutBtn" class="bg-rose-600 hover:bg-rose-700 text-white font-medium text-sm px-4 py-1.5 rounded transition">
-        <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
-      </button>
+    <div class="flex items-center space-x-3">
+      <a href="seniority.html" class="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-sm px-4 py-1.5 rounded transition border border-emerald-600">
+        <i class="fa-solid fa-ranking-star mr-1"></i> Seniority List
+      </a>
+      <div id="logoutSection" class="hidden flex items-center">
+        <span id="displayUdise" class="bg-emerald-800 text-emerald-100 font-mono px-3 py-1 rounded text-sm mr-4"></span>
+        <button id="logoutBtn" class="bg-rose-600 hover:bg-rose-700 text-white font-medium text-sm px-4 py-1.5 rounded transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+        </button>
+      </div>
     </div>
   </header>
 
@@ -194,15 +199,19 @@
 
     // Strict internal filter block - keeps application metadata keys hidden from the public dynamic UI form
    const excludedKeys = [
-  "fId",
-  "verified_by_hm",
-  "exam_duty_status",
-  "is_resource_person",
-  "udise_code",
-  "ebs_status",
-  "mobile_number",
-  "classes_handling_status"
-];
+      "fId",
+      "verified_by_hm",
+      "exam_duty_status",
+      "is_resource_person",
+      "udise_code",
+      "mobile_number",
+      "classes_handling_status",
+      "native_block",
+      "evaluation_centre",
+      "subject_handling_10",
+      "subject_handling_12",
+      "ebs_status"
+    ];
 
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("loginSubmitBtn").addEventListener("click", handleLogin);
@@ -323,7 +332,31 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
-  function renderTeacherProfileCard() {
+  function addSelectField(container, labelText, fieldKey, options, currentValue) {
+      const wrapper = document.createElement("div");
+      const label = document.createElement("label");
+      label.className = "block text-xs font-bold text-slate-500 mb-1";
+      label.textContent = labelText;
+
+      const select = document.createElement("select");
+      select.setAttribute("data-field", fieldKey);
+      select.className = "w-full p-2 border border-slate-300 rounded bg-white focus:outline-emerald-600 font-medium";
+
+      const selectedVal = currentValue || options[0];
+      options.forEach(opt => {
+        const optionEl = document.createElement("option");
+        optionEl.value = opt;
+        optionEl.textContent = opt;
+        if (opt === selectedVal) optionEl.selected = true;
+        select.appendChild(optionEl);
+      });
+
+      wrapper.appendChild(label);
+      wrapper.appendChild(select);
+      container.appendChild(wrapper);
+    }
+
+    function renderTeacherProfileCard() {
       const container = document.getElementById("teacherCardContainer");
       const emptyBox = document.getElementById("emptyTeachersMessage");
       const dynamicFieldsContainer = document.getElementById("dynamicFieldsContainer");
@@ -396,31 +429,105 @@
       dynamicFieldsContainer.appendChild(mobileWrapper);
 
       // 2. Classes Handling Status dropdown
-      const classOptions = ["NONE", "10", "12", "BOTH"];
-      const currentClassStatus = currentTeacher.classes_handling_status || "NONE";
+      addSelectField(
+        dynamicFieldsContainer,
+        "Classes Handling Status",
+        "classes_handling_status",
+        ["NONE", "10", "12", "BOTH"],
+        currentTeacher.classes_handling_status
+      );
 
-      const classWrapper = document.createElement("div");
-      const classLabel = document.createElement("label");
-      classLabel.className = "block text-xs font-bold text-slate-500 mb-1";
-      classLabel.textContent = "Classes Handling Status";
+      // 3. Native Block (15 Blocks of Thanjavur District)
+      const thanjavurBlocks = [
+        "SELECT BLOCK",
+        "Ammapettai",
+        "Budalur",
+        "Kumbakonam",
+        "Madukkur",
+        "Orathanadu",
+        "Papanasam",
+        "Pattukkottai",
+        "Peravurani",
+        "Sethubavachatram",
+        "Thanjavur (Rural)",
+        "Thanjavur (Urban)",
+        "Thiruppanandal",
+        "Thiruvaiyaru",
+        "Thiruvidaimarudur",
+        "Thiruvonam"
+      ];
+      addSelectField(
+        dynamicFieldsContainer,
+        "Native Block",
+        "native_block",
+        thanjavurBlocks,
+        currentTeacher.native_block
+      );
 
-      const classSelect = document.createElement("select");
-      classSelect.setAttribute("data-field", "classes_handling_status");
-      classSelect.className = "w-full p-2 border border-slate-300 rounded bg-white focus:outline-emerald-600 font-medium";
+      // 4. Evaluation Centre
+      addSelectField(
+        dynamicFieldsContainer,
+        "Evaluation Centre",
+        "evaluation_centre",
+        ["NONE", "Thanjavur", "Kumbakonam", "Pattukkottai"],
+        currentTeacher.evaluation_centre
+      );
 
-      classOptions.forEach(opt => {
-        const optionEl = document.createElement("option");
-        optionEl.value = opt;
-        optionEl.textContent = opt;
-        if (opt === currentClassStatus) optionEl.selected = true;
-        classSelect.appendChild(optionEl);
-      });
+      // 5. Subject Handling in Class 10 (5 SSLC subjects)
+      const sslcSubjects = [
+        "NONE",
+        "Tamil",
+        "English",
+        "Mathematics",
+        "Science",
+        "Social Science"
+      ];
+      addSelectField(
+        dynamicFieldsContainer,
+        "Subject Handling in Class 10",
+        "subject_handling_10",
+        sslcSubjects,
+        currentTeacher.subject_handling_10
+      );
 
-      classWrapper.appendChild(classLabel);
-      classWrapper.appendChild(classSelect);
-      dynamicFieldsContainer.appendChild(classWrapper);
+      // 6. Subject Handling in Class 12 (25 HSC subjects)
+      const hscSubjects = [
+        "NONE",
+        "Tamil",
+        "English",
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Botany",
+        "Zoology",
+        "Bio-Botany",
+        "Bio-Zoology",
+        "Computer Science",
+        "Computer Applications",
+        "Computer Technology",
+        "Economics",
+        "Commerce",
+        "Accountancy",
+        "Business Mathematics and Statistics",
+        "History",
+        "Geography",
+        "Political Science",
+        "Ethics and Indian Culture",
+        "Nutrition and Dietetics",
+        "Home Science",
+        "Statistics",
+        "Microbiology",
+        "Nursing"
+      ];
+      addSelectField(
+        dynamicFieldsContainer,
+        "Subject Handling in Class 12",
+        "subject_handling_12",
+        hscSubjects,
+        currentTeacher.subject_handling_12
+      );
 
-      // 3. EBS Status dropdown (always last)
+      // 7. EBS Status dropdown (always last)
       const ebsOptions = [
         "NONE",
         "LONG LEAVE",
@@ -428,30 +535,16 @@
         "PRIVATE",
         "PTA",
         "VISUALLY CHALLENGED",
-        "PH > 40%"
+        "PH > 40%",
+        "HM Incharge"
       ];
-      const currentEbs = currentTeacher.ebs_status || "NONE";
-
-      const ebsWrapper = document.createElement("div");
-      const ebsLabel = document.createElement("label");
-      ebsLabel.className = "block text-xs font-bold text-slate-500 mb-1";
-      ebsLabel.textContent = "EBS Status";
-
-      const ebsSelect = document.createElement("select");
-      ebsSelect.setAttribute("data-field", "ebs_status");
-      ebsSelect.className = "w-full p-2 border border-slate-300 rounded bg-white focus:outline-emerald-600 font-medium";
-
-      ebsOptions.forEach(opt => {
-        const optionEl = document.createElement("option");
-        optionEl.value = opt;
-        optionEl.textContent = opt;
-        if (opt === currentEbs) optionEl.selected = true;
-        ebsSelect.appendChild(optionEl);
-      });
-
-      ebsWrapper.appendChild(ebsLabel);
-      ebsWrapper.appendChild(ebsSelect);
-      dynamicFieldsContainer.appendChild(ebsWrapper);
+      addSelectField(
+        dynamicFieldsContainer,
+        "EBS Status",
+        "ebs_status",
+        ebsOptions,
+        currentTeacher.ebs_status
+      );
     }
 
     function navigateTeacher(direction) {
