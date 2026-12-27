@@ -103,6 +103,13 @@
       <!-- TAB PANEL CONTENT B: SINGLE TEACHER REVIEW VIEW -->
       <div id="panelTeacher" class="hidden bg-white rounded-b-xl shadow p-6 border-x border-b border-slate-200">
 
+        <!-- Action Bar above Card / Empty Message -->
+        <div class="flex justify-end mb-4">
+          <button id="openAddTeacherModalBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded text-sm font-semibold shadow transition">
+            <i class="fa-solid fa-user-plus mr-1"></i> Add New Teacher
+          </button>
+        </div>
+
         <!-- Empty Pool Fallback Box -->
         <div id="emptyTeachersMessage" class="hidden text-center py-12 space-y-3">
           <i class="fa-solid fa-clipboard-check text-5xl text-emerald-500"></i>
@@ -173,10 +180,171 @@
     </div>
   </div>
 
+  <!-- ==================== ADD NEW TEACHER MODAL ==================== -->
+  <div id="addTeacherModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-emerald-700 text-white px-4 py-3 font-bold flex justify-between items-center shrink-0">
+        <span><i class="fa-solid fa-user-plus mr-2"></i>Add New Teacher Profile</span>
+        <button id="closeAddTeacherModalBtn" class="text-emerald-100 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Staff ID *</label>
+            <input type="text" id="newStaffId" placeholder="e.g., 10004223" class="w-full p-2 border border-slate-300 rounded font-mono text-sm focus:outline-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Staff Name *</label>
+            <input type="text" id="newStaffName" placeholder="Full Name" class="w-full p-2 border border-slate-300 rounded text-sm focus:outline-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Designation *</label>
+            <select id="newDesignation" class="w-full p-2 border border-slate-300 rounded bg-white text-sm focus:outline-emerald-600">
+              <option value="">Select Designation</option>
+              <option value="HEADTEACHER (HSS)">HEADTEACHER (HSS)</option>
+              <option value="HEADTEACHER (HS)">HEADTEACHER (HS)</option>
+              <option value="P.G. TEACHER">P.G. TEACHER</option>
+              <option value="GRADUATE TEACHER (BT ASSISTANT)">GRADUATE TEACHER (BT ASSISTANT)</option>
+              <option value="SPECIAL GRADUATE TEACHER (BT ASSISTANT)">SPECIAL GRADUATE TEACHER (BT ASSISTANT)</option>
+              <option value="SECONDARY GRADE TEACHER">SECONDARY GRADE TEACHER</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Appointment Nature</label>
+            <select id="newAppointmentNature" class="w-full p-2 border border-slate-300 rounded bg-white text-sm focus:outline-emerald-600">
+              <option value="Regular">Regular</option>
+              <option value="Temporary">Temporary</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Date of Birth</label>
+            <input type="date" id="newDob" class="w-full p-2 border border-slate-300 rounded text-sm focus:outline-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Date of Joining in DSE</label>
+            <input type="date" id="newDscDate" class="w-full p-2 border border-slate-300 rounded text-sm focus:outline-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Date of Joining in Present Post</label>
+            <input type="date" id="newPresentPostDate" class="w-full p-2 border border-slate-300 rounded text-sm focus:outline-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Date of Joining in Present School</label>
+            <input type="date" id="newPresentSchoolDate" class="w-full p-2 border border-slate-300 rounded text-sm focus:outline-emerald-600">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Mobile Number</label>
+            <input type="tel" id="newMobileNumber" maxlength="10" placeholder="10-digit mobile number" class="w-full p-2 border border-slate-300 rounded font-mono text-sm focus:outline-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Classes Handling Status</label>
+            <select id="newClassesHandling" class="w-full p-2 border border-slate-300 rounded bg-white text-sm focus:outline-emerald-600">
+              <option value="NONE">NONE</option>
+              <option value="10">10</option>
+              <option value="12">12</option>
+              <option value="BOTH">BOTH</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Native Block</label>
+            <select id="newNativeBlock" class="w-full p-2 border border-slate-300 rounded bg-white text-sm focus:outline-emerald-600">
+              <option value="SELECT BLOCK">SELECT BLOCK</option>
+              <option value="Ammapettai">Ammapettai</option>
+              <option value="Budalur">Budalur</option>
+              <option value="Kumbakonam">Kumbakonam</option>
+              <option value="Madukkur">Madukkur</option>
+              <option value="Orathanadu">Orathanadu</option>
+              <option value="Papanasam">Papanasam</option>
+              <option value="Pattukkottai">Pattukkottai</option>
+              <option value="Peravurani">Peravurani</option>
+              <option value="Sethubavachatram">Sethubavachatram</option>
+              <option value="Thanjavur (Rural)">Thanjavur (Rural)</option>
+              <option value="Thanjavur (Urban)">Thanjavur (Urban)</option>
+              <option value="Thiruppanandal">Thiruppanandal</option>
+              <option value="Thiruvaiyaru">Thiruvaiyaru</option>
+              <option value="Thiruvidaimarudur">Thiruvidaimarudur</option>
+              <option value="Thiruvonam">Thiruvonam</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Evaluation Centre</label>
+            <select id="newEvalCentre" class="w-full p-2 border border-slate-300 rounded bg-white text-sm focus:outline-emerald-600">
+              <option value="NONE">NONE</option>
+              <option value="Thanjavur">Thanjavur</option>
+              <option value="Kumbakonam">Kumbakonam</option>
+              <option value="Pattukkottai">Pattukkottai</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Subject Handling in Class 10</label>
+            <select id="newSubject10" class="w-full p-2 border border-slate-300 rounded bg-white text-sm focus:outline-emerald-600">
+              <option value="NONE">NONE</option>
+              <option value="Tamil">Tamil</option>
+              <option value="English">English</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Science">Science</option>
+              <option value="Social Science">Social Science</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Subject Handling in Class 12</label>
+            <select id="newSubject12" class="w-full p-2 border border-slate-300 rounded bg-white text-sm focus:outline-emerald-600">
+              <option value="NONE">NONE</option>
+              <option value="Tamil">Tamil</option>
+              <option value="English">English</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Botany">Botany</option>
+              <option value="Zoology">Zoology</option>
+              <option value="Bio-Botany">Bio-Botany</option>
+              <option value="Bio-Zoology">Bio-Zoology</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Computer Applications">Computer Applications</option>
+              <option value="Computer Technology">Computer Technology</option>
+              <option value="Economics">Economics</option>
+              <option value="Commerce">Commerce</option>
+              <option value="Accountancy">Accountancy</option>
+              <option value="Business Mathematics and Statistics">Business Mathematics and Statistics</option>
+              <option value="History">History</option>
+              <option value="Geography">Geography</option>
+              <option value="Political Science">Political Science</option>
+              <option value="Ethics and Indian Culture">Ethics and Indian Culture</option>
+              <option value="Nutrition and Dietetics">Nutrition and Dietetics</option>
+              <option value="Home Science">Home Science</option>
+              <option value="Statistics">Statistics</option>
+              <option value="Microbiology">Microbiology</option>
+              <option value="Nursing">Nursing</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">EBS Status</label>
+            <select id="newEbsStatus" class="w-full p-2 border border-slate-300 rounded bg-white text-sm focus:outline-emerald-600">
+              <option value="NONE">NONE</option>
+              <option value="LONG LEAVE">LONG LEAVE</option>
+              <option value="SMC">SMC</option>
+              <option value="VISUALLY CHALLENGED">VISUALLY CHALLENGED</option>
+              <option value="PH > 40%">PH > 40%</option>
+              <option value="HM Incharge">HM Incharge</option>
+            </select>
+          </div>
+
+
+        </div>
+        <div class="flex justify-end space-x-2 pt-3 border-t border-slate-200">
+          <button id="cancelAddTeacherBtn" class="bg-slate-200 text-slate-700 px-4 py-2 rounded text-xs font-medium hover:bg-slate-300">Cancel</button>
+          <button id="submitAddTeacherBtn" class="bg-emerald-600 text-white px-5 py-2 rounded text-xs font-bold hover:bg-emerald-700 shadow">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Save Teacher
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== FIREBASE DATA ENGINE RUNTIME ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, getDoc, updateDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     // 🔒 LIVE FIREBASE PROJECT CONFIGURATION
     const firebaseConfig = {
@@ -198,7 +366,7 @@
     let teacherIndex = 0;
 
     // Strict internal filter block - keeps application metadata keys hidden from the public dynamic UI form
-   const excludedKeys = [
+    const excludedKeys = [
       "fId",
       "verified_by_hm",
       "exam_duty_status",
@@ -226,6 +394,10 @@
       document.getElementById("closeTransferModalBtn").addEventListener("click", closeTransferModal);
       document.getElementById("setOutDistrictBtn").addEventListener("click", () => document.getElementById("newUdiseInput").value = "9999");
       document.getElementById("submitTransferBtn").addEventListener("click", submitTransferAction);
+      document.getElementById("openAddTeacherModalBtn").addEventListener("click", openAddTeacherModal);
+      document.getElementById("closeAddTeacherModalBtn").addEventListener("click", closeAddTeacherModal);
+      document.getElementById("cancelAddTeacherBtn").addEventListener("click", closeAddTeacherModal);
+      document.getElementById("submitAddTeacherBtn").addEventListener("click", submitNewTeacher);
     });
 
     async function handleLogin() {
@@ -332,7 +504,7 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
-  function addSelectField(container, labelText, fieldKey, options, currentValue) {
+    function addSelectField(container, labelText, fieldKey, options, currentValue) {
       const wrapper = document.createElement("div");
       const label = document.createElement("label");
       label.className = "block text-xs font-bold text-slate-500 mb-1";
@@ -537,7 +709,7 @@
         "NONE",
         "LONG LEAVE",
         "SMC",
-       "VISUALLY CHALLENGED",
+        "VISUALLY CHALLENGED",
         "PH > 40%",
         "HM Incharge"
       ];
@@ -557,6 +729,7 @@
         renderTeacherProfileCard();
       }
     }
+
     async function approveCurrentTeacher() {
       if (teachersCache.length === 0) return;
       const currentTeacher = teachersCache[teacherIndex];
@@ -623,6 +796,85 @@
       } catch (err) {
         console.error(err);
         alert("Failed to process system routing instruction.");
+      }
+    }
+
+    function openAddTeacherModal() {
+      document.getElementById("newStaffId").value = "";
+      document.getElementById("newStaffName").value = "";
+      document.getElementById("newDesignation").value = "";
+      document.getElementById("newAppointmentNature").value = "Regular";
+      document.getElementById("newDob").value = "";
+      document.getElementById("newDscDate").value = "";
+      document.getElementById("newPresentPostDate").value = "";
+      document.getElementById("newPresentSchoolDate").value = "";
+      document.getElementById("newMobileNumber").value = "";
+      document.getElementById("newClassesHandling").value = "NONE";
+      document.getElementById("newNativeBlock").value = "SELECT BLOCK";
+      document.getElementById("newEvalCentre").value = "NONE";
+      document.getElementById("newSubject10").value = "NONE";
+      document.getElementById("newSubject12").value = "NONE";
+      document.getElementById("newEbsStatus").value = "NONE";
+      document.getElementById("addTeacherModal").classList.remove("hidden");
+    }
+
+    function closeAddTeacherModal() {
+      document.getElementById("addTeacherModal").classList.add("hidden");
+    }
+
+    async function submitNewTeacher() {
+      const staffId = document.getElementById("newStaffId").value.trim();
+      const staffName = document.getElementById("newStaffName").value.trim();
+      const designation = document.getElementById("newDesignation").value;
+
+      if (!staffId || !staffName || !designation) {
+        alert("Please fill in Staff ID, Staff Name, and Designation.");
+        return;
+      }
+
+      const submitBtn = document.getElementById("submitAddTeacherBtn");
+      submitBtn.disabled = true;
+
+      try {
+        const teacherRef = doc(db, "teachers", staffId);
+        const existingSnap = await getDoc(teacherRef);
+        if (existingSnap.exists()) {
+          alert("A teacher with Staff ID " + staffId + " already exists (UDISE: " + (existingSnap.data().udise_code || "unknown") + ").");
+          submitBtn.disabled = false;
+          return;
+        }
+
+      const newTeacherData = {
+          staff_id: staffId,
+          staff_name: staffName,
+          designation: designation,
+          udise_code: sessionUdise,
+          appointment_nature: document.getElementById("newAppointmentNature").value,
+          date_of_birth: document.getElementById("newDob").value,
+          date_of_join_in_dsc: document.getElementById("newDscDate").value,
+          date_of_present_post: document.getElementById("newPresentPostDate").value,
+          date_of_present_school: document.getElementById("newPresentSchoolDate").value,
+          mobile_number: document.getElementById("newMobileNumber").value.trim(),
+          classes_handling_status: document.getElementById("newClassesHandling").value,
+          native_block: document.getElementById("newNativeBlock").value,
+          evaluation_centre: document.getElementById("newEvalCentre").value,
+          subject_handling_10: document.getElementById("newSubject10").value,
+          subject_handling_12: document.getElementById("newSubject12").value,
+          ebs_status: document.getElementById("newEbsStatus").value,
+          verified_by_hm: true
+        };
+        await setDoc(teacherRef, newTeacherData);
+
+        teachersCache.push({ fId: staffId, ...newTeacherData });
+        teacherIndex = teachersCache.length - 1;
+        renderTeacherProfileCard();
+        closeAddTeacherModal();
+        alert("New teacher added successfully!");
+      } catch (err) {
+        console.error(err);
+        alert("Error adding new teacher: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
       }
     }
 
