@@ -338,8 +338,14 @@
               <option value="HM Incharge">HM Incharge</option>
             </select>
           </div>
-
-
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">UDISE Code of the SSLC Science Practical Centre (2025-26)</label>
+            <input type="text" id="newSslcPracticalUdise" maxlength="11" placeholder="11-digit UDISE code" class="w-full p-2 border border-slate-300 rounded font-mono text-sm focus:outline-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Number of Students in SSLC (2026-27)</label>
+            <input type="number" id="newSslcStudentsCount" min="0" placeholder="e.g., 45" class="w-full p-2 border border-slate-300 rounded font-mono text-sm focus:outline-emerald-600">
+          </div>
         </div>
         <div class="flex justify-end space-x-2 pt-3 border-t border-slate-200">
           <button id="cancelAddTeacherBtn" class="bg-slate-200 text-slate-700 px-4 py-2 rounded text-xs font-medium hover:bg-slate-300">Cancel</button>
@@ -388,7 +394,9 @@
       "evaluation_centre",
       "subject_handling_10",
       "subject_handling_12",
-      "ebs_status"
+      "ebs_status",
+      "sslc_practical_centre_udise_2025_26",
+      "sslc_students_count_2026_27"
     ];
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -624,7 +632,7 @@
         currentTeacher.classes_handling_status
       );
 
-      // 3. Native Block (15 Blocks of Thanjavur District)
+      // 3. Native Block (15 Blocks of Thanjavur District + neighbouring districts)
       const thanjavurBlocks = [
         "SELECT BLOCK",
         "Ammapettai",
@@ -721,7 +729,7 @@
         currentTeacher.subject_handling_12
       );
 
-      // 7. EBS Status dropdown (always last)
+      // 7. EBS Status dropdown
       const ebsOptions = [
         "NONE",
         "LONG LEAVE",
@@ -737,6 +745,42 @@
         ebsOptions,
         currentTeacher.ebs_status
       );
+
+      // 8. UDISE Code of the SSLC Science Practical Centre (2025-26)
+      const pracWrapper = document.createElement("div");
+      const pracLabel = document.createElement("label");
+      pracLabel.className = "block text-xs font-bold text-slate-500 mb-1";
+      pracLabel.textContent = "UDISE Code of the SSLC Science Practical Centre (2025-26)";
+
+      const pracInput = document.createElement("input");
+      pracInput.type = "text";
+      pracInput.maxLength = 11;
+      pracInput.placeholder = "11-digit UDISE code";
+      pracInput.setAttribute("data-field", "sslc_practical_centre_udise_2025_26");
+      pracInput.className = "w-full p-2 border border-slate-300 rounded font-mono focus:outline-emerald-600";
+      pracInput.value = currentTeacher.sslc_practical_centre_udise_2025_26 || "";
+
+      pracWrapper.appendChild(pracLabel);
+      pracWrapper.appendChild(pracInput);
+      dynamicFieldsContainer.appendChild(pracWrapper);
+
+      // 9. Number of Students in SSLC (2026-27)
+      const sslcCountWrapper = document.createElement("div");
+      const sslcCountLabel = document.createElement("label");
+      sslcCountLabel.className = "block text-xs font-bold text-slate-500 mb-1";
+      sslcCountLabel.textContent = "Number of Students in SSLC (2026-27)";
+
+      const sslcCountInput = document.createElement("input");
+      sslcCountInput.type = "number";
+      sslcCountInput.min = "0";
+      sslcCountInput.placeholder = "e.g., 45";
+      sslcCountInput.setAttribute("data-field", "sslc_students_count_2026_27");
+      sslcCountInput.className = "w-full p-2 border border-slate-300 rounded font-mono focus:outline-emerald-600";
+      sslcCountInput.value = currentTeacher.sslc_students_count_2026_27 ?? "";
+
+      sslcCountWrapper.appendChild(sslcCountLabel);
+      sslcCountWrapper.appendChild(sslcCountInput);
+      dynamicFieldsContainer.appendChild(sslcCountWrapper);
     }
 
     function navigateTeacher(direction) {
@@ -832,6 +876,8 @@
       document.getElementById("newSubject10").value = "NONE";
       document.getElementById("newSubject12").value = "NONE";
       document.getElementById("newEbsStatus").value = "NONE";
+      document.getElementById("newSslcPracticalUdise").value = "";
+      document.getElementById("newSslcStudentsCount").value = "";
       document.getElementById("addTeacherModal").classList.remove("hidden");
     }
 
@@ -861,7 +907,7 @@
           return;
         }
 
-      const newTeacherData = {
+        const newTeacherData = {
           staff_id: staffId,
           staff_name: staffName,
           designation: designation,
@@ -878,6 +924,8 @@
           subject_handling_10: document.getElementById("newSubject10").value,
           subject_handling_12: document.getElementById("newSubject12").value,
           ebs_status: document.getElementById("newEbsStatus").value,
+          sslc_practical_centre_udise_2025_26: document.getElementById("newSslcPracticalUdise").value.trim(),
+          sslc_students_count_2026_27: document.getElementById("newSslcStudentsCount").value.trim(),
           verified_by_hm: true
         };
         await setDoc(teacherRef, newTeacherData);
