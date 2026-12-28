@@ -396,7 +396,8 @@
       "subject_handling_12",
       "ebs_status",
       "sslc_practical_centre_udise_2025_26",
-      "sslc_students_count_2026_27"
+      "sslc_students_count_2026_27",
+      "save_count"
     ];
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -781,6 +782,21 @@
       sslcCountWrapper.appendChild(sslcCountLabel);
       sslcCountWrapper.appendChild(sslcCountInput);
       dynamicFieldsContainer.appendChild(sslcCountWrapper);
+
+      // Lock Save button after 2 saves per teacher
+      const MAX_SAVES = 2;
+      const saveCount = Number(currentTeacher.save_count || 0);
+      const approveBtn = document.getElementById("approveTeacherBtn");
+
+      if (saveCount >= MAX_SAVES) {
+        approveBtn.disabled = true;
+        approveBtn.className = "bg-slate-400 text-white px-6 py-2 rounded text-sm font-semibold cursor-not-allowed";
+        approveBtn.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> Save Limit Reached (2/2)`;
+      } else {
+        approveBtn.disabled = false;
+        approveBtn.className = "bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded text-sm font-semibold shadow transition";
+        approveBtn.innerHTML = `<i class="fa-solid fa-user-check mr-1"></i> Save & Verify Profile (${MAX_SAVES - saveCount} left)`;
+      }
     }
 
     function navigateTeacher(direction) {
@@ -794,10 +810,19 @@
     async function approveCurrentTeacher() {
       if (teachersCache.length === 0) return;
       const currentTeacher = teachersCache[teacherIndex];
+      const MAX_SAVES = 2;
+      const currentCount = Number(currentTeacher.save_count || 0);
+
+      if (currentCount >= MAX_SAVES) {
+        alert("Save limit reached (2/2). This teacher profile is locked.");
+        return;
+      }
+
       const inputs = document.querySelectorAll("#dynamicFieldsContainer input, #dynamicFieldsContainer select");
 
       const updatedData = {
-        verified_by_hm: true
+        verified_by_hm: true,
+        save_count: currentCount + 1
       };
 
       inputs.forEach(input => {
@@ -806,18 +831,26 @@
         teachersCache[teacherIndex][fieldKey] = input.value.trim();
       });
 
+      const approveBtn = document.getElementById("approveTeacherBtn");
+      approveBtn.disabled = true;
+
       try {
         const trDocRef = doc(db, "teachers", currentTeacher.fId);
         await updateDoc(trDocRef, updatedData);
 
-        alert("Staff verification entry recorded!");
+        teachersCache[teacherIndex].save_count = currentCount + 1;
+        teachersCache[teacherIndex].verified_by_hm = true;
+
+        alert(`Staff verification entry recorded! (${currentCount + 1}/${MAX_SAVES} saves used)`);
+
         if (teacherIndex < teachersCache.length - 1) {
           teacherIndex++;
-          renderTeacherProfileCard();
         }
-      } catch(err) {
+        renderTeacherProfileCard();
+      } catch (err) {
         console.error(err);
         alert("Error logging teacher profile verification data.");
+        renderTeacherProfileCard();
       }
     }
 
@@ -926,7 +959,8 @@
           ebs_status: document.getElementById("newEbsStatus").value,
           sslc_practical_centre_udise_2025_26: document.getElementById("newSslcPracticalUdise").value.trim(),
           sslc_students_count_2026_27: document.getElementById("newSslcStudentsCount").value.trim(),
-          verified_by_hm: true
+          verified_by_hm: true,
+          save_count: 0
         };
         await setDoc(teacherRef, newTeacherData);
 
