@@ -199,6 +199,18 @@
       if (currentPage < totalPages) { currentPage++; renderTablePage(); }
     });
 
+    function isExcludedSchool(entry) {
+      const mgmt = String(entry.management_type || "").toUpperCase();
+      const name = String(entry.school_name || "").toUpperCase();
+
+      // Exclude Un-aided, Private, and Matriculation schools
+      if (mgmt.includes("UN-AIDED") || mgmt.includes("UNAIDED") || mgmt.includes("UN AIDED")) return true;
+      if (mgmt.includes("PRIVATE") || mgmt.includes("MATRIC")) return true;
+      if (name.includes("MATRIC")) return true;
+
+      return false;
+    }
+
     async function loadCategory(catKey) {
       errorBanner.classList.add("hidden");
       tableWrapper.classList.add("hidden");
@@ -236,6 +248,11 @@
         } else {
           allEntries = Array.isArray(data.entries) ? data.entries : [];
         }
+
+        // Remove Matric, Un-aided, and Private schools and re-rank cleanly
+        allEntries = allEntries
+          .filter(e => !isExcludedSchool(e))
+          .map((e, idx) => ({ ...e, rank: idx + 1 }));
 
         listCache[catKey] = {
           title: data.title || catKey,
@@ -277,7 +294,9 @@
 
       filteredEntries = cached.entries.filter(e => {
         if (blk && e.block !== blk) return false;
-        if (mgmt && !(e.management_type || "").toUpperCase().includes(mgmt)) return false;
+        const entryMgmt = (e.management_type || "").toUpperCase();
+        if (mgmt === "AIDED" && (!entryMgmt.includes("AIDED") || entryMgmt.includes("UN"))) return false;
+        if (mgmt === "GOVERNMENT" && !entryMgmt.includes("GOV")) return false;
         if (q) {
           const hay = `${e.staff_id} ${e.staff_name} ${e.school_name} ${e.udise_code} ${e.block}`.toLowerCase();
           if (!hay.includes(q)) return false;
