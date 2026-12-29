@@ -14,7 +14,7 @@
   <header class="bg-emerald-700 text-white shadow-md px-6 py-4 flex justify-between items-center w-full shrink-0">
     <div class="flex items-center space-x-3">
       <i class="fa-solid fa-school-flag text-2xl text-emerald-200 px-1"></i>
-      <h1 class="text-xl font-bold tracking-wide">TNSED-Thanjavur Data Verification Dashboard</h1>
+      <h1 class="text-xl font-bold tracking-wide">TNSED Data Verification Dashboard</h1>
     </div>
     <div class="flex items-center space-x-3">
       <a href="seniority.html" class="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-sm px-4 py-1.5 rounded transition border border-emerald-600">
@@ -336,6 +336,7 @@
               <option value="VISUALLY CHALLENGED">VISUALLY CHALLENGED</option>
               <option value="PH > 40%">PH > 40%</option>
               <option value="HM Incharge">HM Incharge</option>
+              <option value="RETIREMENT">RETIREMENT</option>
             </select>
           </div>
           <div>
@@ -730,14 +731,15 @@
         currentTeacher.subject_handling_12
       );
 
-      // 7. EBS Status dropdown
+     // 7. EBS Status dropdown
       const ebsOptions = [
         "NONE",
         "LONG LEAVE",
         "SMC",
         "VISUALLY CHALLENGED",
         "PH > 40%",
-        "HM Incharge"
+        "HM Incharge",
+        "RETIREMENT"
       ];
       addSelectField(
         dynamicFieldsContainer,
