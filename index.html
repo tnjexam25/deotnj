@@ -73,6 +73,9 @@
         <button id="tabTeacherBtn" class="px-5 py-2.5 font-semibold text-sm rounded-t text-slate-500 hover:text-slate-800 transition">
           <i class="fa-solid fa-user-graduate mr-1"></i> 2. Staff Profiles Data
         </button>
+        <button id="tabSslcBtn" class="px-5 py-2.5 font-semibold text-sm rounded-t text-slate-500 hover:text-slate-800 transition">
+          <i class="fa-solid fa-flask mr-1"></i> 3. SSLC Science Practical
+        </button>
       </div>
 
       <!-- TAB PANEL CONTENT A: SCHOOL DETAILS VIEW -->
@@ -152,6 +155,59 @@
         </div>
 
       </div>
+
+      <!-- TAB PANEL CONTENT C: SSLC SCIENCE PRACTICAL VIEW -->
+      <div id="panelSslc" class="hidden bg-white rounded-b-xl shadow p-6 border-x border-b border-slate-200">
+        <h3 class="text-lg font-bold border-b border-slate-200 pb-2 mb-4 text-slate-700">
+          SSLC Science Practical Details
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Field 1 -->
+          <div>
+            <label for="sslcPracticalCentreUdise" class="block text-xs font-bold text-slate-600 mb-1">
+              UDISE Code of Last Year’s SSLC Science Practical Centre
+            </label>
+            <input
+              type="text"
+              id="sslcPracticalCentreUdise"
+              maxlength="11"
+              inputmode="numeric"
+              placeholder="Enter 11-digit UDISE code"
+              class="w-full p-2 border border-slate-300 rounded font-mono focus:outline-emerald-600"
+            >
+            <div class="mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded text-xs text-slate-600 leading-relaxed">
+              <p class="font-semibold text-slate-700 mb-1">Note:</p>
+              <ol class="list-decimal list-inside space-y-1">
+                <li>If your SSLC students attended the Science Practical at your own school last year, enter your school's UDISE code.</li>
+                <li>If they attended at a different school, enter that school's UDISE code.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Field 2 -->
+          <div>
+            <label for="sslcStudentsCount" class="block text-xs font-bold text-slate-600 mb-1">
+              Number of SSLC Students (2026–27)
+            </label>
+            <input
+              type="number"
+              id="sslcStudentsCount"
+              min="0"
+              step="1"
+              placeholder="Enter total student count"
+              class="w-full p-2 border border-slate-300 rounded focus:outline-emerald-600"
+            >
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
+          <button id="saveSslcBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded font-medium shadow transition">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Save SSLC Practical Details
+          </button>
+        </div>
+      </div>
+
     </div>
   </main>
 
@@ -327,7 +383,7 @@
               <option value="Microbiology">Microbiology</option>
               <option value="Nursing">Nursing</option>
               <option value="Basic Electrical Engineering">Basic Electrical Engineering</option>
-            <option value="Agricultural Science">Agricultural Science</option>
+              <option value="Agricultural Science">Agricultural Science</option>
             </select>
           </div>
           <div>
@@ -342,7 +398,6 @@
               <option value="RETIREMENT">RETIREMENT</option>
             </select>
           </div>
-
         </div>
         <div class="flex justify-end space-x-2 pt-3 border-t border-slate-200">
           <button id="cancelAddTeacherBtn" class="bg-slate-200 text-slate-700 px-4 py-2 rounded text-xs font-medium hover:bg-slate-300">Cancel</button>
@@ -402,7 +457,9 @@
       document.getElementById("logoutBtn").addEventListener("click", handleLogout);
       document.getElementById("tabSchoolBtn").addEventListener("click", () => switchTab('school'));
       document.getElementById("tabTeacherBtn").addEventListener("click", () => switchTab('teacher'));
+      document.getElementById("tabSslcBtn").addEventListener("click", () => switchTab('sslc'));
       document.getElementById("approveSchoolBtn").addEventListener("click", approveSchoolDetails);
+      document.getElementById("saveSslcBtn").addEventListener("click", saveSslcPracticalDetails);
       document.getElementById("prevTeacherBtn").addEventListener("click", () => navigateTeacher(-1));
       document.getElementById("nextTeacherBtn").addEventListener("click", () => navigateTeacher(1));
       document.getElementById("approveTeacherBtn").addEventListener("click", approveCurrentTeacher);
@@ -420,7 +477,7 @@
       const inputUdise = document.getElementById("loginUdise").value.trim();
       const inputPassword = document.getElementById("loginPassword").value.trim();
 
-      if(!inputUdise || !inputPassword) {
+      if (!inputUdise || !inputPassword) {
         alert("Please complete all identification fields.");
         return;
       }
@@ -449,12 +506,14 @@
       const schoolDocRef = doc(db, "schools", sessionUdise);
       const schoolSnapshot = await getDoc(schoolDocRef);
 
-      if(schoolSnapshot.exists()) {
+      if (schoolSnapshot.exists()) {
         schoolProfileData = schoolSnapshot.data();
         document.getElementById("schName").value = schoolProfileData.school_name || "";
         document.getElementById("schBlock").value = schoolProfileData.block || "";
         document.getElementById("schEduDist").value = schoolProfileData.education_district || "";
         document.getElementById("schMgmt").value = schoolProfileData.management || "";
+        document.getElementById("sslcPracticalCentreUdise").value = schoolProfileData.sslc_practical_centre_udise_2025_26 || "";
+        document.getElementById("sslcStudentsCount").value = schoolProfileData.sslc_students_count_2026_27 ?? "";
       }
 
       const trQuery = query(collection(db, "teachers"), where("udise_code", "==", sessionUdise));
@@ -472,19 +531,34 @@
     function switchTab(targetTab) {
       const btnSchool = document.getElementById("tabSchoolBtn");
       const btnTeacher = document.getElementById("tabTeacherBtn");
+      const btnSslc = document.getElementById("tabSslcBtn");
+
       const panelSchool = document.getElementById("panelSchool");
       const panelTeacher = document.getElementById("panelTeacher");
+      const panelSslc = document.getElementById("panelSslc");
 
-      if(targetTab === 'school') {
-        btnSchool.className = "px-5 py-2.5 font-semibold text-sm rounded-t border-b-2 border-emerald-600 text-emerald-700 transition";
-        btnTeacher.className = "px-5 py-2.5 font-semibold text-sm rounded-t text-slate-500 hover:text-slate-800 transition";
+      const activeClass = "px-5 py-2.5 font-semibold text-sm rounded-t border-b-2 border-emerald-600 text-emerald-700 transition";
+      const inactiveClass = "px-5 py-2.5 font-semibold text-sm rounded-t text-slate-500 hover:text-slate-800 transition";
+
+      // Reset all tabs and panels first
+      btnSchool.className = inactiveClass;
+      btnTeacher.className = inactiveClass;
+      btnSslc.className = inactiveClass;
+
+      panelSchool.classList.add("hidden");
+      panelTeacher.classList.add("hidden");
+      panelSslc.classList.add("hidden");
+
+      // Activate only the selected tab
+      if (targetTab === 'school') {
+        btnSchool.className = activeClass;
         panelSchool.classList.remove("hidden");
-        panelTeacher.classList.add("hidden");
-      } else {
-        btnTeacher.className = "px-5 py-2.5 font-semibold text-sm rounded-t border-b-2 border-emerald-600 text-emerald-700 transition";
-        btnSchool.className = "px-5 py-2.5 font-semibold text-sm rounded-t text-slate-500 hover:text-slate-800 transition";
-        panelSchool.classList.add("hidden");
+      } else if (targetTab === 'teacher') {
+        btnTeacher.className = activeClass;
         panelTeacher.classList.remove("hidden");
+      } else if (targetTab === 'sslc') {
+        btnSslc.className = activeClass;
+        panelSslc.classList.remove("hidden");
       }
     }
 
@@ -500,6 +574,38 @@
       } catch (err) {
         console.error(err);
         alert("Could not update school profile parameters.");
+      }
+    }
+
+    async function saveSslcPracticalDetails() {
+      const centreUdise = document.getElementById("sslcPracticalCentreUdise").value.trim();
+      const studentCountRaw = document.getElementById("sslcStudentsCount").value.trim();
+
+      if (centreUdise && !/^\d{11}$/.test(centreUdise)) {
+        alert("Please enter a valid 11-digit UDISE code.");
+        return;
+      }
+
+      const studentCount = studentCountRaw === "" ? "" : Number(studentCountRaw);
+      if (studentCount !== "" && (!Number.isInteger(studentCount) || studentCount < 0)) {
+        alert("Please enter a valid non-negative whole number for SSLC student count.");
+        return;
+      }
+
+      try {
+        const schoolDocRef = doc(db, "schools", sessionUdise);
+        await updateDoc(schoolDocRef, {
+          sslc_practical_centre_udise_2025_26: centreUdise,
+          sslc_students_count_2026_27: studentCount
+        });
+        if (schoolProfileData) {
+          schoolProfileData.sslc_practical_centre_udise_2025_26 = centreUdise;
+          schoolProfileData.sslc_students_count_2026_27 = studentCount;
+        }
+        alert("SSLC Science Practical details saved successfully!");
+      } catch (err) {
+        console.error(err);
+        alert("Could not save SSLC Science Practical details.");
       }
     }
 
@@ -720,7 +826,7 @@
         "Microbiology",
         "Nursing",
         "Basic Electrical Engineering",
-      "Agricultural Science"
+        "Agricultural Science"
       ];
       addSelectField(
         dynamicFieldsContainer,
@@ -730,7 +836,7 @@
         currentTeacher.subject_handling_12
       );
 
-     // 7. EBS Status dropdown
+      // 7. EBS Status dropdown
       const ebsOptions = [
         "NONE",
         "LONG LEAVE",
@@ -747,8 +853,6 @@
         ebsOptions,
         currentTeacher.ebs_status
       );
-
-
 
       // Lock Save button after 2 saves per teacher
       const MAX_SAVES = 2;
@@ -833,7 +937,7 @@
 
     async function submitTransferAction() {
       const targetNewUdise = document.getElementById("newUdiseInput").value.trim();
-      if(!targetNewUdise) {
+      if (!targetNewUdise) {
         alert("Please enter a valid target tracking location point.");
         return;
       }
@@ -876,7 +980,6 @@
       document.getElementById("newSubject10").value = "NONE";
       document.getElementById("newSubject12").value = "NONE";
       document.getElementById("newEbsStatus").value = "NONE";
-
 
       document.getElementById("addTeacherModal").classList.remove("hidden");
     }
@@ -924,8 +1027,6 @@
           subject_handling_10: document.getElementById("newSubject10").value,
           subject_handling_12: document.getElementById("newSubject12").value,
           ebs_status: document.getElementById("newEbsStatus").value,
-
-
           verified_by_hm: true,
           save_count: 0
         };
